@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rat Catcher Pro</title>
+  <style>
+   :root {
+  --bg-primary: #0f0f23;
+  --bg-secondary: #1a1a2e;
+  --surface: rgba(255, 255, 255, 0.05);
+  --surface-hover: rgba(255, 255, 255, 0.1);
+  --accent: #10b981;
+  --accent-hover: #059669;
+  --text-primary: #ffffff;
+  --text-secondary: rgba(255, 255, 255, 0.8);
+  --shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+  --shadow-hover: 0 16px 48px rgba(0, 0, 0, 0.6);
+  
+  /* Scrollbar Colors */
+  --scrollbar-track: rgba(255, 255, 255, 0.03);
+  --scrollbar-track-hover: rgba(255, 255, 255, 0.08);
+  --scrollbar-thumb: rgba(255, 255, 255, 0.2);
+  --scrollbar-thumb-hover: rgba(255, 255, 255, 0.4);
+  --scrollbar-thumb-active: rgba(255, 255, 255, 0.6);
+  --scrollbar-corner: transparent;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', system-ui, sans-serif;
+}
+
+body {
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  min-height: 100vh;
+  overflow-y: auto; /* Enable vertical scroll */
+  overflow-x: hidden;
+  position: relative;
+  scrollbar-width: thin; /* Firefox */
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+/* Webkit Scrollbar (Chrome, Safari, Edge) */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--scrollbar-track);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border-radius: 4px;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-thumb-hover);
+  transform: scaleX(1.2);
+}
+
+::-webkit-scrollbar-thumb:active {
+  background: var(--scrollbar-thumb-active);
+}
+
+::-webkit-scrollbar-corner {
+  background: var(--scrollbar-corner);
+}
+
+/* Scrollbar glow effect */
+::-webkit-scrollbar-thumb {
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  box-shadow: 
+    inset 0 0 6px rgba(255, 255, 255, 0.1),
+    0 0 8px rgba(16, 185, 129, 0.1);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  box-shadow: 
+    inset 0 0 8px rgba(255, 255, 255, 0.2),
+    0 0 12px rgba(16, 185, 129, 0.3);
+}
+
+.particles {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.particle {
+  position: absolute;
+  background: radial-gradient(circle, var(--accent) 0%, transparent 70%);
+  border-radius: 50%;
+  animation: float 20s infinite linear;
+}
+
+@keyframes float {
+  0% { transform: translateY(100vh) scale(0); opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { transform: translateY(-100px) scale(1); opacity: 0; }
+}
+
+.container {
+  position: relative;
+  z-index: 10;
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 24px 24px 100px 24px; /* Extra bottom padding for scrollbar */
+  min-height: 120vh; /* Make it scrollable */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+}
+
+h1 {
+  font-size: clamp(2.5rem, 6vw, 3.5rem);
+  font-weight: 800;
+  margin-bottom: 8px;
+  background: linear-gradient(135deg, var(--text-primary) 0%, var(--text-secondary) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  letter-spacing: -0.02em;
+}
+
+.subtitle {
+  font-size: 1.15rem;
+  color: var(--text-secondary);
+  margin-bottom: 36px;
+  font-weight: 400;
+  text-align: center;
+  max-width: 300px;
+}
+
+.stats {
+  display: flex;
+  gap: 24px;
+  width: 100%;
+  margin-bottom: 32px;
+}
+
+.stat {
+  flex: 1;
+  background: var(--surface);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 20px;
+  padding: 24px 16px;
+  text-align: center;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.stat:hover {
+  background: var(--surface-hover);
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-hover);
+}
+
+.stat-value {
+  font-size: 2.5rem;
+  font-weight: 800;
+  display: block;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+
+.stat-label {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-weight: 500;
+}
+
+.game-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  width: 100%;
+  margin-bottom: 36px;
+}
+
+.hole {
+  aspect-ratio: 1;
+  background: var(--surface);
+  backdrop-filter: blur(20px);
+  border-radius: 24px;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: var(--shadow);
+}
+
+.hole:hover:not(.rat-hit) {
+  transform: translateY(-8px);
+  box-shadow: var(--shadow-hover);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.rat {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 70%;
+  height: 70%;
+  cursor: pointer;
+  transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+  opacity: 0;
+  transform: scale(0.5) rotate(-20deg);
+  pointer-events: auto;
+}
+
+.rat.show {
+  opacity: 1;
+  transform: scale(1) rotate(0deg);
+}
+
+.rat.hit {
+  transform: scale(0.7) rotate(720deg) translateY(-30px) !important;
+  opacity: 0;
+}
+
+.btn {
+  background: linear-gradient(135deg, var(--accent) 0%, var(--accent-hover) 100%);
+  color: white;
+  border: none;
+  padding: 18px 48px;
+  font-size: 1.15rem;
+  font-weight: 700;
+  border-radius: 16px;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 12px 40px rgba(16, 185, 129, 0.4);
+  letter-spacing: 0.5px;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+  min-width: 200px;
+  margin: 0 8px;
+}
+
+.btn:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 20px 56px rgba(16, 185, 129, 0.6);
+}
+
+.btn:active {
+  transform: translateY(-2px);
+}
+
+.game-over {
+  text-align: center;
+  animation: slideUp 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+  width: 100%;
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(40px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.score-big {
+  font-size: clamp(5rem, 18vw, 10rem);
+  font-weight: 900;
+  background: linear-gradient(135deg, var(--accent) 0%, #34d399 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin: 32px 0;
+  line-height: 1;
+}
+
+.rank-badge {
+  background: linear-gradient(135deg, var(--accent), var(--accent-hover));
+  color: white;
+  padding: 16px 32px;
+  border-radius: 50px;
+  font-weight: 700;
+  font-size: 1.1rem;
+  margin: 24px 0;
+  box-shadow: 0 12px 40px rgba(16, 185, 129, 0.4);
+}
+
+.stats-detail {
+  font-size: 1.2rem;
+  color: var(--text-secondary);
+  margin: 28px 0;
+  font-weight: 500;
+}
+
+.btn-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  justify-content: center;
+  max-width: 100%;
+}
+
+/* Demo content to showcase scrolling */
+.demo-section {
+  background: var(--surface);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 20px;
+  padding: 32px;
+  text-align: center;
+  margin-top: 48px;
+  width: 100%;
+}
+
+.demo-section h2 {
+  color: var(--accent);
+  margin-bottom: 16px;
+  font-size: 1.5rem;
+}
+
+.demo-content {
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+@media (max-width: 480px) {
+  .stats { gap: 16px; }
+  .game-grid { gap: 16px; }
+  .container { padding: 20px 16px 120px 16px; }
+  .btn-group { flex-direction: column; align-items: center; }
+  .btn { width: 100%; max-width: 280px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+  </style>
+</head>
+<body>
+  <div class="particles" id="particles"></div>
+
+  <div class="container">
+    <h1>Rat Catcher</h1>
+    <p class="subtitle">Catch as many rats as you can in <strong>15 seconds</strong></p>
+
+    <div class="stats" id="stats">
+      <div class="stat">
+        <span class="stat-value" id="score">0</span>
+        <span class="stat-label">Score</span>
+      </div>
+      <div class="stat">
+        <span class="stat-value" id="time">15</span>
+        <span class="stat-label">Time</span>
+      </div>
+      <div class="stat">
+        <span class="stat-value" id="highScore">0</span>
+        <span class="stat-label">Best</span>
+      </div>
+    </div>
+
+    <div class="game-grid" id="gameGrid"></div>
+
+    <button class="btn" id="startBtn">Start Game</button>
+
+    <div class="game-over" id="gameOver" style="display: none;">
+      <div class="score-big" id="finalScore">0</div>
+      <div class="rank-badge" id="rankBadge">New Best Score!</div>
+      <div class="stats-detail">
+        Accuracy: <span id="accuracy" style="color: var(--accent); font-weight: 700;">0%</span> | 
+        Rats Caught: <span id="totalRats" style="color: var(--accent); font-weight: 700;">0</span>
+      </div>
+      <div class="btn-group">
+        <button class="btn" id="shareBtn">Share Score</button>
+        <button class="btn" id="playAgainBtn">Play Again</button>
+      </div>
+    </div>
+  </div>
+
+    <script>
+    class RatCatcherPro {
+      constructor() {
+        this.score = 0;
+        this.time = 15;
+        this.highScore = 0;
+        this.totalRats = 0;
+        this.caughtRats = 0;
+        this.gameActive = false;
+        this.timer = null;
+        this.ratTimer = null;
+        
+        this.initElements();
+        this.init();
+      }
+
+      initElements() {
+        this.elements = {
+          gameGrid: document.getElementById('gameGrid'),
+          score: document.getElementById('score'),
+          time: document.getElementById('time'),
+          highScore: document.getElementById('highScore'),
+          startBtn: document.getElementById('startBtn'),
+          gameOver: document.getElementById('gameOver'),
+          finalScore: document.getElementById('finalScore'),
+          rankBadge: document.getElementById('rankBadge'),
+          accuracy: document.getElementById('accuracy'),
+          totalRats: document.getElementById('totalRats'),
+          stats: document.getElementById('stats'),
+          shareBtn: document.getElementById('shareBtn'),
+          playAgainBtn: document.getElementById('playAgainBtn')
+        };
+      }
+
+      init() {
+        this.loadHighScore();
+        this.createParticles();
+        this.createHoles();
+        this.bindEvents();
+      }
+
+      bindEvents() {
+        this.elements.startBtn.addEventListener('click', () => this.startGame());
+        this.elements.shareBtn.addEventListener('click', () => this.shareScore());
+        this.elements.playAgainBtn.addEventListener('click', () => this.startGame());
+      }
+
+      loadHighScore() {
+        this.highScore = parseInt(localStorage.getItem('ratCatcherHighScore') || '0');
+        this.elements.highScore.textContent = this.highScore;
+      }
+
+      saveHighScore() {
+        if (this.score > this.highScore) {
+          this.highScore = this.score;
+          localStorage.setItem('ratCatcherHighScore', this.highScore);
+          this.elements.highScore.textContent = this.highScore;
+          this.elements.rankBadge.textContent = 'New Best Score!';
+          return true;
+        }
+        this.elements.rankBadge.textContent = `Score #${Math.floor(Math.random() * 1000) + 1}`;
+        return false;
+      }
+
+      createParticles() {
+        const particles = document.getElementById('particles');
+        for (let i = 0; i < 25; i++) {
+          const particle = document.createElement('div');
+          particle.className = 'particle';
+          particle.style.left = Math.random() * 100 + '%';
+          particle.style.animationDelay = Math.random() * 20 + 's';
+          particle.style.animationDuration = (15 + Math.random() * 10) + 's';
+          particle.style.width = particle.style.height = (2 + Math.random() * 4) + 'px';
+          particles.appendChild(particle);
+        }
+      }
+
+      createHoles() {
+        this.elements.gameGrid.innerHTML = '';
+        for (let i = 0; i < 9; i++) {
+          const hole = document.createElement('div');
+          hole.className = 'hole';
+          this.elements.gameGrid.appendChild(hole);
+        }
+      }
+
+      createRat(hole) {
+        const rat = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        rat.setAttribute('viewBox', '0 0 100 80');
+        rat.classList.add('rat');
+        rat.innerHTML = `
+          <path d="M20 40 Q10 50 15 60 Q20 65 30 62 Q40 60 45 55 Q50 50 48 45" fill="#8B4513"/>
+          <ellipse cx="75" cy="35" rx="20" ry="15" fill="#A0522D"/>
+          <circle cx="82" cy="32" r="3" fill="#000"/>
+          <circle cx="68" cy="32" r="3" fill="#000"/>
+          <path d="M5 48 Q-5 58 -2 65 Q0 68 8 66" stroke="#654321" stroke-width="4" stroke-linecap="round" fill="none"/>
+          <ellipse cx="28" cy="25" rx="10" ry="8" fill="#FFDBAC"/>
+          <path d="M18 18 Q28 12 38 20 Q43 23 48 27" stroke="#333" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+          <circle cx="31" cy="23" r="2" fill="#000"/>
+          <circle cx="41" cy="21" r="2" fill="#000"/>
+        `;
+
+        rat.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (!rat.classList.contains('show')) return;
+          this.catchRat(rat);
+        });
+
+        hole.appendChild(rat);
+        this.totalRats++;
+        return rat;
+      }
+
+      catchRat(rat) {
+        this.caughtRats++;
+        this.score++;
+        this.elements.score.textContent = this.score;
+        rat.classList.add('hit');
+        setTimeout(() => {
+          if (rat.parentElement) {
+            rat.remove();
+          }
+        }, 400);
+      }
+
+      showRat() {
+        if (!this.gameActive) return;
+        
+        const holes = Array.from(this.elements.gameGrid.children);
+        const availableHoles = holes.filter(hole => !hole.querySelector('.rat'));
+        
+        if (availableHoles.length === 0) return;
+        
+        const hole = availableHoles[Math.floor(Math.random() * availableHoles.length)];
+        const rat = this.createRat(hole);
+        
+        setTimeout(() => {
+          if (rat.parentElement) {
+            rat.classList.add('show');
+          }
+        }, 150);
+
+        setTimeout(() => {
+          if (rat.parentElement && !rat.classList.contains('hit')) {
+            rat.classList.remove('show');
+            setTimeout(() => {
+              if (rat.parentElement) {
+                rat.remove();
+              }
+            }, 500);
+          }
+        }, 1100);
+      }
+
+      startGame() {
+        this.gameActive = true;
+        this.elements.gameOver.style.display = 'none';
+        this.elements.stats.style.display = 'flex';
+        this.elements.startBtn.style.display = 'none';
+        
+        this.resetGame();
+        this.createHoles();
+        
+        this.ratTimer = setInterval(() => this.showRat(), 550);
+        
+        this.timer = setInterval(() => {
+          this.time--;
+          this.elements.time.textContent = this.time;
+          if (this.time <= 0) {
+            this.endGame();
+          }
+        }, 1000);
+      }
+
+      resetGame() {
+        this.score = 0;
+        this.time = 15;
+        this.totalRats = 0;
+        this.caughtRats = 0;
+        
+        this.elements.score.textContent = this.score;
+        this.elements.time.textContent = this.time;
+        
+        if (this.timer) clearInterval(this.timer);
+        if (this.ratTimer) clearInterval(this.ratTimer);
+      }
+
+      endGame() {
+        this.gameActive = false;
+        clearInterval(this.timer);
+        clearInterval(this.ratTimer);
+        
+        const accuracy = this.totalRats > 0 ? Math.round((this.caughtRats / this.totalRats) * 100) : 0;
+        
+        this.elements.finalScore.textContent = this.score;
+        this.elements.accuracy.textContent = accuracy + '%';
+        this.elements.totalRats.textContent = this.caughtRats;
+        
+        this.saveHighScore();
+        
+        this.elements.gameOver.style.display = 'block';
+        this.elements.stats.style.display = 'none';
+      }
+
+      shareScore() {
+        const accuracy = this.totalRats > 0 ? Math.round((this.caughtRats / this.totalRats) * 100) : 0;
+        const shareText = `Rat Catcher Pro Score: ${this.score}\nAccuracy: ${accuracy}%\n${new Date().toLocaleDateString()}`;
+        
+        const blob = new Blob([shareText], { type: 'text/plain' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `rat-catcher-score-${this.score}.txt`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+        
+        const scores = JSON.parse(localStorage.getItem('ratCatcherScores') || '[]');
+        scores.unshift({score: this.score, accuracy: accuracy, date: new Date().toLocaleDateString()});
+        localStorage.setItem('ratCatcherScores', JSON.stringify(scores.slice(0, 50)));
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      new RatCatcherPro();
+    });
+    </script>
+</body>
+</html>
